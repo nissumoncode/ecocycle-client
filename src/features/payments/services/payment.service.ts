@@ -1,0 +1,43 @@
+﻿import { apiClient } from "@/services/api";
+import type {
+  CheckoutSession,
+  PaymentApiResponse,
+  PaymentRecord,
+} from "../types/payment.types";
+
+export const paymentService = {
+  async createCheckout(requestId: string): Promise<CheckoutSession> {
+    const response = await apiClient.post<
+      PaymentApiResponse<CheckoutSession>
+    >("/payments/checkout", { requestId });
+
+    return response.data.data;
+  },
+
+  async getPayments(search?: string): Promise<PaymentRecord[]> {
+    const response = await apiClient.get<
+      PaymentApiResponse<PaymentRecord[]>
+    >("/payments", {
+      params: search?.trim() ? { search: search.trim() } : undefined,
+    });
+
+    return response.data.data;
+  },
+
+  async getPaymentById(paymentId: string): Promise<PaymentRecord> {
+    const response = await apiClient.get<
+      PaymentApiResponse<PaymentRecord>
+    >(`/payments/${paymentId}`);
+
+    return response.data.data;
+  },
+
+  async getPaymentBySessionId(sessionId: string): Promise<PaymentRecord> {
+    const response = await apiClient.get<
+      PaymentApiResponse<PaymentRecord>
+    >(`/payments/session/${encodeURIComponent(sessionId)}`);
+
+    return response.data.data;
+  },
+};
+
