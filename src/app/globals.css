@@ -1,26 +1,311 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Enable class-based dark mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ========================================
+   EcoCycle - Light Theme
+======================================== */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Brand Colors */
+  --background: #f8fafc;
+  --foreground: #475569;
+  --heading: #14532d;
+  --primary: #16a34a;
+  --primary-foreground: #ffffff;
+
+  /* Surface Colors */
+  --card: #ffffff;
+  --card-foreground: #14532d;
+
+  --popover: #ffffff;
+  --popover-foreground: #14532d;
+
+  --secondary: #ecfdf5;
+  --secondary-foreground: #14532d;
+
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+
+  --accent: #dcfce7;
+  --accent-foreground: #14532d;
+
+  /* Borders & Inputs */
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #16a34a;
+
+  /* Status Colors */
+  --success: #16a34a;
+  --warning: #d97706;
+  --destructive: #dc2626;
+
+  /* Chart Colors */
+  --chart-1: #16a34a;
+  --chart-2: #10b981;
+  --chart-3: #059669;
+  --chart-4: #84cc16;
+  --chart-5: #14532d;
+
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #475569;
+  --sidebar-primary: #16a34a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ecfdf5;
+  --sidebar-accent-foreground: #14532d;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #16a34a;
+
+  /* Radius */
+  --radius: 0.625rem;
 }
+
+/* ========================================
+   EcoCycle - Dark Theme
+======================================== */
+
+.dark {
+  color-scheme: dark;
+
+  /* Brand Colors */
+  --background: #0b1220;
+  --foreground: #cbd5e1;
+  --heading: #ecfdf5;
+  --primary: #10b981;
+  --primary-foreground: #0b1220;
+
+  /* Surface Colors */
+  --card: #172033;
+  --card-foreground: #ecfdf5;
+
+  --popover: #172033;
+  --popover-foreground: #ecfdf5;
+
+  --secondary: #1e293b;
+  --secondary-foreground: #ecfdf5;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+
+  --accent: #064e3b;
+  --accent-foreground: #d1fae5;
+
+  /* Borders & Inputs */
+  --border: #334155;
+  --input: #334155;
+  --ring: #10b981;
+
+  /* Status Colors */
+  --success: #10b981;
+  --warning: #fbbf24;
+  --destructive: #f87171;
+
+  /* Chart Colors */
+  --chart-1: #10b981;
+  --chart-2: #34d399;
+  --chart-3: #059669;
+  --chart-4: #a3e635;
+  --chart-5: #6ee7b7;
+
+  /* Sidebar */
+  --sidebar: #172033;
+  --sidebar-foreground: #cbd5e1;
+  --sidebar-primary: #10b981;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: #1e293b;
+  --sidebar-accent-foreground: #ecfdf5;
+  --sidebar-border: #334155;
+  --sidebar-ring: #10b981;
+}
+
+/* ========================================
+   Tailwind Theme Tokens
+======================================== */
 
 @theme inline {
+  /* Brand */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+
+  /* Components */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* Borders & Status */
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+
+  /* Fonts */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ========================================
+   Base Styles
+======================================== */
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  min-height: 100vh;
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* ========================================
+   Tailwind Base Layer
+======================================== */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Fix Sonner Close Button Position */
+[data-sonner-toast] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+[data-sonner-toast] [data-content] {
+  order: 1 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+[data-sonner-toast] [data-close-button] {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  order: 2 !important;
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+}
+
+/* EcoCycle Toast Close Button Theme */
+[data-sonner-toast] [data-close-button] {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: 6px !important;
+  opacity: 1 !important;
+}
+
+[data-sonner-toast] [data-close-button] svg {
+  color: var(--primary-foreground) !important;
+  stroke: var(--primary-foreground) !important;
+}
+
+[data-sonner-toast] [data-close-button]:hover {
+  background: var(--heading) !important;
+  border-color: var(--heading) !important;
+}
+
+/* Reusable Subtle Surface Utilities (built on existing theme tokens) */
+.eco-surface {
+  @apply rounded-2xl border border-border bg-card shadow-sm;
+}
+
+.eco-glass {
+  @apply border border-border/80 bg-card/80 backdrop-blur-xl;
+}
+
+.eco-hero-glow {
+  background-image:
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 42%),
+    radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--chart-2) 14%, transparent), transparent 38%);
 }
