@@ -1,4 +1,4 @@
-﻿import axios from "axios";
+import axios from "axios";
 import { authClient } from "@/lib/auth-client";
 
 const API_BASE_URL =
@@ -48,7 +48,10 @@ apiClient.interceptors.response.use(
       const currentPath = window.location.pathname;
       if (currentPath !== "/login" && currentPath !== "/register") {
         window.location.assign(
-          `/login?next=${encodeURIComponent(currentPath)}`
+          new URL(
+            `/login?next=${encodeURIComponent(currentPath)}`,
+            window.location.origin
+          ).toString()
         );
       }
     }
