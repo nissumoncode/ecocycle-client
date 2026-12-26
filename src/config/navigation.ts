@@ -1,4 +1,4 @@
-import { ROUTES } from "@/constants/routes";
+﻿import { ROUTES } from "@/constants/routes";
 
 export const PUBLIC_NAV_LINKS = [
   {
@@ -16,5 +16,9 @@ export const PUBLIC_NAV_LINKS = [
   {
     label: "Categories",
     href: ROUTES.CATEGORIES,
+  },
+  {
+    label: "AI Assistant",
+    href: ROUTES.AI,
   },
 ] as const;

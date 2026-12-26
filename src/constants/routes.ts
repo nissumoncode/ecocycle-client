@@ -1,8 +1,9 @@
-export const ROUTES = {
+﻿export const ROUTES = {
   HOME: "/",
   ABOUT: "/about",
   SERVICES: "/services",
   CATEGORIES: "/waste-categories",
+  AI: "/ai",
   CONTACT: "/contact",
   PRIVACY_POLICY: "/privacy-policy",
   TERMS: "/terms-and-conditions",
