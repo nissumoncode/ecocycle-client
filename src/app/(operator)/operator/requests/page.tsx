@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/data-display/pagination";
 import {
   Card,
   CardContent,
@@ -28,6 +29,7 @@ import { formatCurrency, formatDate, formatWeight, formatStatus } from "@/lib/fo
 import { getApiErrorMessage } from "@/services/api/api-error";
 
 type StatusFilter = "ALL" | string;
+type AssignmentSort = "newest" | "oldest" | "date-asc" | "date-desc";
 
 function OperatorRequestsContent() {
   const searchParams = useSearchParams();
@@ -36,6 +38,21 @@ function OperatorRequestsContent() {
   const [assignments, setAssignments] = useState<OperatorAssignment[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("ALL");
+  const [sort, setSort] = useState<AssignmentSort>("date-asc");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
+  const [counts, setCounts] = useState({
+    total: 0,
+    new: 0,
+    scheduled: 0,
+    collected: 0,
+    completed: 0,
+  });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -46,8 +63,24 @@ function OperatorRequestsContent() {
       else setLoading(true);
 
       setError("");
-      const data = await collectionService.getMyAssignments();
-      setAssignments(data);
+
+      const result = await collectionService.getMyAssignments({
+        search: search.trim() || undefined,
+        status: status === "ALL" ? undefined : status,
+        sort,
+        page,
+        limit: 10,
+        collectionView,
+      });
+
+      setAssignments(result.items);
+      setPagination(result.pagination);
+      setCounts(result.counts);
+
+      const lastPage = Math.max(1, result.pagination.totalPages);
+      if (page > lastPage) {
+        setPage(lastPage);
+      }
     } catch (err) {
       const message = getApiErrorMessage(err);
       setError(message);
@@ -56,40 +89,11 @@ function OperatorRequestsContent() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [collectionView, page, search, sort, status]);
 
   useEffect(() => {
-    void loadAssignments();
+    void Promise.resolve().then(() => loadAssignments());
   }, [loadAssignments]);
-
-  const filteredAssignments = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    return assignments.filter((item) => {
-      const matchesSearch =
-        !keyword ||
-        item.requestNumber.toLowerCase().includes(keyword) ||
-        item.customerName.toLowerCase().includes(keyword) ||
-        item.pickupAddress.toLowerCase().includes(keyword);
-
-      const matchesStatus = status === "ALL" || item.status === status;
-      const matchesWorkflow =
-        !collectionView || ["APPROVED", "SCHEDULED"].includes(item.status);
-
-      return matchesSearch && matchesStatus && matchesWorkflow;
-    });
-  }, [assignments, search, status, collectionView]);
-
-  const counts = useMemo(() => ({
-    total: assignments.length,
-    new: assignments.filter((item) => item.status === "APPROVED").length,
-    scheduled: assignments.filter((item) => item.status === "SCHEDULED").length,
-    collected: assignments.filter((item) =>
-      ["COLLECTED", "AWAITING_PAYMENT", "PAID"].includes(item.status)
-    ).length,
-    completed: assignments.filter((item) => item.status === "COMPLETED").length,
-  }), [assignments]);
-
   return (
     <div className="space-y-6 pb-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -159,7 +163,10 @@ function OperatorRequestsContent() {
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
               <input
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search request number, customer or address..."
                 className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-slate-700 dark:bg-slate-900"
               />
@@ -167,7 +174,10 @@ function OperatorRequestsContent() {
 
             <select
               value={status}
-              onChange={(event) => setStatus(event.target.value)}
+              onChange={(event) => {
+                setStatus(event.target.value);
+                setPage(1);
+              }}
               className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
             >
               <option value="ALL">All statuses</option>
@@ -177,6 +187,21 @@ function OperatorRequestsContent() {
               <option value="AWAITING_PAYMENT">Awaiting Payment</option>
               <option value="PAID">Paid</option>
               <option value="COMPLETED">Completed</option>
+            </select>
+
+            <select
+              value={sort}
+              onChange={(event) => {
+                setSort(event.target.value as AssignmentSort);
+                setPage(1);
+              }}
+              aria-label="Sort assigned requests"
+              className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
+            >
+              <option value="date-asc">Pickup date: earliest</option>
+              <option value="date-desc">Pickup date: latest</option>
+              <option value="newest">Recently assigned</option>
+              <option value="oldest">Oldest assigned</option>
             </select>
           </div>
         </CardHeader>
@@ -195,14 +220,14 @@ function OperatorRequestsContent() {
                 Try Again
               </Button>
             </div>
-          ) : filteredAssignments.length === 0 ? (
+          ) : assignments.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 px-5 py-12 text-center dark:border-slate-700">
               <Truck className="mx-auto size-10 text-slate-400" />
               <h3 className="mt-3 font-semibold text-slate-800 dark:text-slate-200">
                 {collectionView ? "No pickup or collection tasks available" : "No assigned requests found"}
               </h3>
               <p className="mt-1 text-sm text-slate-500">
-                {search || status !== "ALL"
+                {search || status !== "ALL" || collectionView
                   ? "Try changing your search or status filter."
                   : collectionView
                     ? "Requests with APPROVED or SCHEDULED status will appear here."
@@ -210,7 +235,7 @@ function OperatorRequestsContent() {
               </p>
             </div>
           ) : (
-            filteredAssignments.map((item) => (
+            assignments.map((item) => (
               <div
                 key={item._id}
                 className="rounded-xl border border-slate-200 p-4 transition hover:border-emerald-300 hover:shadow-sm dark:border-slate-800 dark:hover:border-emerald-800 sm:p-5"
@@ -271,6 +296,16 @@ function OperatorRequestsContent() {
                 </div>
               </div>
             ))
+          )}
+
+          {!loading && !error && pagination.total > 0 && (
+            <div className="border-t border-slate-100 pt-4 dark:border-slate-800">
+              <Pagination
+                pagination={pagination}
+                onPageChange={setPage}
+                disabled={loading || refreshing}
+              />
+            </div>
           )}
         </CardContent>
       </Card>

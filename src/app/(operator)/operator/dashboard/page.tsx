@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -7,7 +7,6 @@ import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
-  Leaf,
   Package,
   RefreshCw,
   Recycle,
@@ -98,7 +97,7 @@ export default function OperatorDashboardPage() {
       else setLoading(true);
       setError("");
       const data = await collectionService.getMyAssignments();
-      setAssignments(data);
+      setAssignments(data.items);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load your assigned collection requests.");
     } finally {
@@ -113,7 +112,7 @@ export default function OperatorDashboardPage() {
       try {
         const data = await collectionService.getMyAssignments();
         if (!cancelled) {
-          setAssignments(data);
+          setAssignments(data.items);
           setError("");
         }
       } catch (err) {
