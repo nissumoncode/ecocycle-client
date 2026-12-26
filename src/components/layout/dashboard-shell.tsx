@@ -1,4 +1,4 @@
-"use client";
+﻿﻿"use client";
 
 import type { DashboardRole } from "@/types/dashboard";
 
@@ -34,12 +34,15 @@ export default function DashboardShell({
     if (isPending) return;
 
     if (!user) {
-      const next = pathname ? `?next=${encodeURIComponent(pathname)}` : "";
+      const nextPath = pathname
+        ? `${pathname}${window.location.search}`
+        : "";
+      const next = nextPath ? `?next=${encodeURIComponent(nextPath)}` : "";
       router.replace(`${ROUTES.LOGIN}${next}`);
       return;
     }
 
-    if (userRole && userRole !== role) {
+    if (!userRole || userRole !== role) {
       router.replace("/forbidden");
     }
   }, [isPending, user, userRole, role, pathname, router]);
@@ -70,7 +73,7 @@ export default function DashboardShell({
     );
   }
 
-  if (userRole && userRole !== role) {
+  if (!userRole || userRole !== role) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-6">
         <div className="max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-sm">

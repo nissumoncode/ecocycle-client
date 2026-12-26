@@ -1,17 +1,54 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+
 import { Eye, EyeOff, Leaf, Loader2, Mail, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { loginSchema } from "../validations/auth.schema";
 import { loginWithEmail, loginWithGoogle } from "../services/auth.service";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getDashboardRoute, ROUTES } from "@/constants/routes";
 import { AuthVisual } from "./auth-visual";
 
+function getSafeNextPath(): string | null {
+  const next = new URLSearchParams(window.location.search).get("next");
+
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
+    return null;
+  }
+
+  try {
+    const url = new URL(next, window.location.origin);
+    return url.origin === window.location.origin
+      ? `${url.pathname}${url.search}${url.hash}`
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+
+function isNextPathAllowedForRole(path: string, role?: string): boolean {
+  const normalizedRole = role?.toLowerCase();
+
+  if (path === "/admin" || path.startsWith("/admin/")) {
+    return normalizedRole === "admin";
+  }
+
+  if (path === "/operator" || path.startsWith("/operator/")) {
+    return normalizedRole === "operator";
+  }
+
+  if (path === "/dashboard" || path.startsWith("/dashboard/")) {
+    return normalizedRole === "customer";
+  }
+
+  return true;
+}
 export default function LoginForm() {
-  const router = useRouter();
+
+  const { refetchSession } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -39,14 +76,21 @@ export default function LoginForm() {
         return;
       }
 
+      await refetchSession();
+
       toast.success("Welcome back! Login successful.");
 
-      router.push(
-        getDashboardRoute(
-          (result.data?.user as { role?: string } | undefined)?.role,
-        ),
-      );
-      router.refresh();
+      const nextPath = getSafeNextPath();
+      const userRole = (
+        result.data?.user as { role?: string } | undefined
+      )?.role;
+
+      const destination =
+        nextPath && isNextPathAllowedForRole(nextPath, userRole)
+          ? nextPath
+          : getDashboardRoute(userRole);
+
+      window.location.replace(destination);
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
@@ -57,7 +101,7 @@ export default function LoginForm() {
   const handleGoogleLogin = async () => {
     try {
       setGoogleLoading(true);
-      const result = await loginWithGoogle();
+      const result = await loginWithGoogle(getSafeNextPath() ?? "/");
 
       if (result.error) {
         toast.error(result.error.message || "Google login failed");
