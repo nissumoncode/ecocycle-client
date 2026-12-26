@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
   LayoutDashboard,
@@ -24,6 +24,8 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 
 export default function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
+  const isHomePage = pathname === ROUTES.HOME;
   const { user, isPending, isAuthenticated, signOut } = useAuth();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -61,7 +63,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
+    <header className={isHomePage ? "absolute inset-x-0 top-0 z-50 border-b border-white/30 bg-background/55 shadow-sm backdrop-blur-xl" : "sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md"}>
       <nav
         className="mx-auto flex h-18 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
         aria-label="Main navigation"
