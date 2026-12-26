@@ -1,222 +1,223 @@
 ﻿"use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarDays,
+  CalendarClock,
+  CheckCircle2,
   ClipboardList,
-  Leaf,
+  Clock,
+  CreditCard,
   Plus,
   Recycle,
-  Sparkles,
-  Truck,
+  Scale,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/common/page-header";
+import { StatusBadge } from "@/components/data-display/status-badge";
+import { EmptyState } from "@/components/data-display/empty-state";
+import { dashboardService } from "../services/dashboard.service";
+import type { CustomerDashboardData } from "../types/dashboard.types";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import DashboardStats from "@/features/dashboard/components/dashboard-stats";
-import { useAuth } from "@/features/auth/hooks/use-auth";
+  formatCurrency,
+  formatDate,
+  formatWeight,
+} from "@/lib/formatters";
+import { getApiErrorMessage } from "@/services/api/api-error";
 
 export default function DashboardOverview() {
-  const { user } = useAuth();
-  const firstName = user?.name?.trim().split(" ")[0] || "there";
+  const [data, setData] = useState<CustomerDashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const result = await dashboardService.getCustomerDashboard();
+        if (active) setData(result);
+      } catch (err) {
+        toast.error(
+          getApiErrorMessage(err, "Unable to load dashboard summary.")
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const stats = data?.stats;
+
+  const kpis = [
+    {
+      label: "Total Requests",
+      value: stats?.totalRequests ?? 0,
+      icon: ClipboardList,
+    },
+    {
+      label: "Pending Requests",
+      value: stats?.pendingRequests ?? 0,
+      icon: Clock,
+    },
+    {
+      label: "Scheduled Pickups",
+      value: stats?.scheduledPickups ?? 0,
+      icon: CalendarClock,
+    },
+    {
+      label: "Completed Collections",
+      value: stats?.completedCollections ?? 0,
+      icon: CheckCircle2,
+    },
+    {
+      label: "Total Waste Collected",
+      value: formatWeight(stats?.totalWasteCollected ?? 0),
+      icon: Scale,
+    },
+    {
+      label: "Total Amount Paid",
+      value: formatCurrency(stats?.totalAmountPaid ?? 0),
+      icon: CreditCard,
+    },
+  ];
 
   return (
-    <div className="space-y-8">
-      {/* Welcome section */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-green-700 to-teal-800 px-6 py-8 text-white shadow-xl shadow-emerald-900/10 sm:px-8 sm:py-10">
-        <div className="absolute -right-16 -top-24 size-72 rounded-full border-[35px] border-white/5" />
-        <div className="absolute -bottom-28 right-36 size-64 rounded-full bg-emerald-400/10 blur-3xl" />
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Customer Portal"
+        title="Dashboard Overview"
+        description="Track your waste collection requests, scheduled pickups, and verified USD payments."
+        actions={
+          <Button asChild className="rounded-xl">
+            <Link href="/dashboard/request-pickup">
+              <Plus className="size-4" />
+              Request Waste Pickup
+            </Link>
+          </Button>
+        }
+      />
 
-        <div className="relative z-10 flex flex-col justify-between gap-7 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-emerald-50 backdrop-blur-sm">
-              <Sparkles className="size-3.5" />
-              Your sustainable journey starts here
-            </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {kpis.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Card key={item.label} className="rounded-2xl border-border shadow-xs">
+              <CardContent className="flex items-center justify-between p-5">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {item.label}
+                  </p>
+                  <div className="mt-2 text-2xl font-bold text-heading">
+                    {loading ? <Skeleton className="h-8 w-24" /> : item.value}
+                  </div>
+                </div>
+                <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="size-5" />
+                </span>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
 
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-              Welcome back, {firstName}!
-            </h1>
-
-            <p className="mt-3 max-w-xl text-sm leading-7 text-emerald-50/85 sm:text-base">
-              Manage your waste collection requests, track pickups, and
-              contribute to a cleaner, greener community.
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button
-                asChild
-                size="lg"
-                className="h-11 rounded-xl bg-white px-5 font-semibold text-emerald-800 shadow-lg hover:bg-emerald-50"
-              >
-                <Link href="/dashboard/request-pickup">
-                  <Plus className="size-4" />
-                  Request a Pickup
-                </Link>
-              </Button>
-
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-11 rounded-xl border-white/25 bg-white/10 px-5 text-white hover:bg-white/20 hover:text-white"
-              >
-                <Link href="/dashboard/requests">
-                  <ClipboardList className="size-4" />
-                  View My Requests
-                </Link>
-              </Button>
-            </div>
-          </div>
-
-          <div className="hidden shrink-0 items-center justify-center lg:flex">
-            <div className="flex size-36 items-center justify-center rounded-full border border-white/20 bg-white/10 shadow-inner backdrop-blur-sm">
-              <div className="flex size-24 items-center justify-center rounded-full bg-white/10">
-                <Recycle className="size-14 text-white" strokeWidth={1.4} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Statistics */}
-      <DashboardStats />
-
-      {/* Status and quick actions */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
-        <Card className="gap-5 rounded-2xl py-5 xl:col-span-3">
-          <CardHeader className="flex flex-row items-center justify-between px-5 sm:px-6">
-            <div>
-              <CardTitle className="text-base">Request Status Overview</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Track the progress of your collection requests.
-              </p>
-            </div>
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Truck className="size-5" />
-            </span>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="rounded-2xl border-border shadow-xs lg:col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-base">Recent Requests</CardTitle>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/dashboard/requests">
+                View All
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </Button>
           </CardHeader>
-
-          <CardContent className="px-5 sm:px-6">
-            <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 px-5 py-7 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <ClipboardList className="size-6" />
-              </span>
-              <p className="mt-3 text-sm font-semibold text-heading">
-                Your request activity will appear here
-              </p>
-              <p className="mt-1 max-w-sm text-xs leading-5 text-muted-foreground">
-                Once your collection records are connected, you will see
-                their current statuses and progress here.
-              </p>
-            </div>
+          <CardContent className="space-y-3">
+            {loading ? (
+              [1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-20 w-full rounded-xl" />
+              ))
+            ) : !data?.recentRequests?.length ? (
+              <EmptyState
+                icon={Recycle}
+                title="No requests yet"
+                description="Submit your first waste collection request to start tracking pickups."
+                action={
+                  <Button asChild size="sm">
+                    <Link href="/dashboard/request-pickup">Request Pickup</Link>
+                  </Button>
+                }
+              />
+            ) : (
+              data.recentRequests.map((req) => (
+                <Link
+                  key={req._id}
+                  href={`/dashboard/requests/${encodeURIComponent(req._id)}`}
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-border p-4 transition-colors hover:border-primary/40 hover:bg-muted/30 sm:flex-row sm:items-center"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-heading">
+                        {req.requestNumber}
+                      </span>
+                      <StatusBadge status={req.status} />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {req.areaName}, {req.city} · {formatDate(req.preferredDate)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <p className="text-[11px] text-muted-foreground">
+                        {req.finalFee != null ? "Final Fee" : "Estimated"}
+                      </p>
+                      <p className="text-sm font-bold text-heading">
+                        {formatCurrency(req.finalFee ?? req.estimatedTotalFee)}
+                      </p>
+                    </div>
+                    <ArrowRight className="size-4 text-muted-foreground" />
+                  </div>
+                </Link>
+              ))
+            )}
           </CardContent>
         </Card>
 
-        <Card className="gap-5 rounded-2xl py-5 xl:col-span-2">
-          <CardHeader className="px-5 sm:px-6">
-            <CardTitle className="text-base">Quick Actions</CardTitle>
-            <p className="text-xs text-muted-foreground">
-              Frequently used customer services.
-            </p>
+        <Card className="rounded-2xl border-border shadow-xs">
+          <CardHeader>
+            <CardTitle className="text-base">Status Overview</CardTitle>
           </CardHeader>
-
-          <CardContent className="space-y-2 px-5 sm:px-6">
-            <Link
-              href="/dashboard/request-pickup"
-              className="group flex items-center gap-3 rounded-xl border border-border p-3 transition-all hover:border-primary/30 hover:bg-primary/5"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Plus className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-heading">
-                  New Collection Request
-                </span>
-                <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                  Schedule a waste pickup
-                </span>
-              </span>
-              <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-            </Link>
-
-            <Link
-              href="/dashboard/requests"
-              className="group flex items-center gap-3 rounded-xl border border-border p-3 transition-all hover:border-primary/30 hover:bg-primary/5"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                <ClipboardList className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-heading">
-                  Track My Requests
-                </span>
-                <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                  View collection progress
-                </span>
-              </span>
-              <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-            </Link>
-
-            <Link
-              href="/dashboard/payments"
-              className="group flex items-center gap-3 rounded-xl border border-border p-3 transition-all hover:border-primary/30 hover:bg-primary/5"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
-                <CalendarDays className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-heading">
-                  Payment History
-                </span>
-                <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                  Review your transactions
-                </span>
-              </span>
-              <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-            </Link>
+          <CardContent className="space-y-3">
+            {loading ? (
+              [1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-10 w-full rounded-xl" />
+              ))
+            ) : !data?.statusOverview?.length ? (
+              <p className="py-8 text-center text-xs text-muted-foreground">
+                Status breakdown will appear once you create requests.
+              </p>
+            ) : (
+              data.statusOverview.map((entry) => (
+                <div
+                  key={entry.status}
+                  className="flex items-center justify-between rounded-xl border border-border bg-muted/30 px-3.5 py-2.5"
+                >
+                  <StatusBadge status={entry.status} />
+                  <span className="text-sm font-bold text-heading">
+                    {entry.count}
+                  </span>
+                </div>
+              ))
+            )}
           </CardContent>
         </Card>
       </div>
-
-      {/* Recent requests */}
-      <Card className="gap-5 rounded-2xl py-5">
-        <CardHeader className="flex flex-row items-center justify-between px-5 sm:px-6">
-          <div>
-            <CardTitle className="text-base">Recent Collection Requests</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Your latest waste collection activity.
-            </p>
-          </div>
-
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard/requests">
-              View All
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </Button>
-        </CardHeader>
-
-        <CardContent className="px-5 sm:px-6">
-          <div className="flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 px-5 py-7 text-center">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Leaf className="size-6" />
-            </span>
-            <p className="mt-3 text-sm font-semibold text-heading">
-              Collection history will appear here
-            </p>
-            <p className="mt-1 max-w-sm text-xs leading-5 text-muted-foreground">
-              Your recent requests will be displayed here after the
-              customer request API is connected.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
