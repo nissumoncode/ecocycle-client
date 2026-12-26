@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -23,10 +23,7 @@ import {
 } from "@/components/ui/card";
 
 import { requestService } from "@/features/requests/services/request.service";
-import type {
-  CollectionRequest,
-  RequestStatus,
-} from "@/features/requests/types/request.types";
+import type { CollectionRequest } from "@/features/requests/types/request.types";
 
 import {
   formatCurrency,
@@ -95,7 +92,7 @@ export default function CustomerRequestsPage() {
   }, [status, search, sort]);
 
   useEffect(() => {
-    void fetchRequests();
+    void Promise.resolve().then(() => fetchRequests());
   }, [fetchRequests]);
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {

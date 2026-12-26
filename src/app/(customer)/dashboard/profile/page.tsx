@@ -1,10 +1,7 @@
-﻿export default function RoutePlaceholderPage() {
-  return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-heading">My Profile</h1>
-      <p className="mt-2 text-muted-foreground">
-        Welcome to the My Profile page.
-      </p>
-    </main>
-  );
+﻿import ProfileForm from "@/features/users/components/profile-form";
+
+export const metadata = { title: "My Profile" };
+
+export default function CustomerProfilePage() {
+  return <ProfileForm portalLabel="Customer Portal" />;
 }
