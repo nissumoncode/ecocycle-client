@@ -60,8 +60,24 @@ export interface CollectionRequest {
   collectionDate?: string;
   collectionProofImage?: string;
   operatorNotes?: string;
+  rejectionReason?: string;
   recyclingSummary?: string;
   timeline: RequestTimelineItem[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CreateRequestPayload {
+  categories: Array<{
+    categoryId: string;
+    estimatedWeight: number;
+    description?: string;
+    imageUrl?: string;
+  }>;
+  pickupAddress: string;
+  city: string;
+  areaId: string;
+  preferredDate: string;
+  timeSlot: string;
+  instructions?: string;
 }
