@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
+  Sun,
   UserRound,
   X,
 } from "lucide-react";
@@ -22,9 +25,19 @@ import {
 } from "@/constants/routes";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
+const subscribeToNothing = () => () => {};
+const getClientMountedSnapshot = () => true;
+const getServerMountedSnapshot = () => false;
+
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
+  const { theme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    subscribeToNothing,
+    getClientMountedSnapshot,
+    getServerMountedSnapshot
+  );
   const isHomePage = pathname === ROUTES.HOME;
   const { user, isPending, isAuthenticated, signOut } = useAuth();
 
@@ -83,16 +96,22 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
-          {isPending ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Toggle theme"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="rounded-xl text-muted-foreground hover:bg-muted"
+          >
+            {mounted && theme === "dark" ? (
+              <Sun className="size-[18px]" />
+            ) : (
+              <Moon className="size-[18px]" />
+            )}
+          </Button>          {isPending ? (
             <div className="h-9 w-24 animate-pulse rounded-lg bg-muted" />
           ) : isAuthenticated && user ? (
             <>
-              <Button asChild variant="outline" size="lg">
-                <Link href={dashboardHref}>
-                  <LayoutDashboard className="size-4" />
-                  Dashboard
-                </Link>
-              </Button>
 
               <div className="relative">
                 <button
@@ -130,6 +149,15 @@ export default function Navbar() {
                     </div>
 
                     <Link
+                      href={dashboardHref}
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
+                    >
+                      <LayoutDashboard className="size-4" />
+                      Dashboard
+                    </Link>
+
+                    <Link
                       href={profileHref}
                       onClick={() => setProfileOpen(false)}
                       className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
@@ -164,19 +192,35 @@ export default function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-          className="flex size-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted md:hidden"
-        >
-          {mobileOpen ? (
-            <X className="size-5" />
-          ) : (
-            <Menu className="size-5" />
-          )}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Toggle theme"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="rounded-xl text-muted-foreground hover:bg-muted"
+          >
+            {mounted && theme === "dark" ? (
+              <Sun className="size-[18px]" />
+            ) : (
+              <Moon className="size-[18px]" />
+            )}
+          </Button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className="flex size-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted"
+          >
+            {mobileOpen ? (
+              <X className="size-5" />
+            ) : (
+              <Menu className="size-5" />
+            )}
+          </button>
+        </div>
       </nav>
 
       {mobileOpen && (

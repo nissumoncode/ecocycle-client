@@ -1,4 +1,4 @@
-﻿﻿"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -198,7 +198,7 @@ export default function AdminRequestDetailsPage() {
                     <option value="">Select active operator...</option>
                     {operators.map((op) => (
                       <option key={op.id} value={op.id}>
-                        {op.name} ({op.email}) â€” {op.stats.totalAssigned} assigned
+                        {op.name} ({op.email}) {"\u2014"} {op.stats.totalAssigned} assigned
                       </option>
                     ))}
                   </select>
@@ -237,9 +237,9 @@ export default function AdminRequestDetailsPage() {
                     <p className="text-xs text-muted-foreground">
                       Est: {formatWeight(cat.estimatedWeight)}
                       {cat.actualWeight != null
-                        ? ` Â· Actual: ${formatWeight(cat.actualWeight)}`
+                        ? ` \u00B7 Actual: ${formatWeight(cat.actualWeight)}`
                         : ""}{" "}
-                      Â· {formatCurrency(cat.unitPrice)}/kg
+                      {"\u00B7"} {formatCurrency(cat.unitPrice)}/kg
                     </p>
                   </div>
                   <span className="font-bold text-heading">

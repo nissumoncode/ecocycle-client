@@ -36,7 +36,11 @@ const customerNavigation = [
 
 const operatorNavigation = [
   { title: "Overview", href: "/operator/dashboard", icon: LayoutDashboard },
-  { title: "Assigned Requests", href: "/operator/requests", icon: ClipboardList },
+  {
+    title: "Assigned Requests",
+    href: "/operator/requests",
+    icon: ClipboardList,
+  },
   {
     title: "Pickup & Collection",
     href: "/operator/requests?view=collection",
@@ -56,7 +60,11 @@ const adminNavigation = [
     href: "/admin/recycling-centers",
     icon: Building2,
   },
-  { title: "Collection Requests", href: "/admin/requests", icon: ClipboardList },
+  {
+    title: "Collection Requests",
+    href: "/admin/requests",
+    icon: ClipboardList,
+  },
   { title: "Payments", href: "/admin/payments", icon: CreditCard },
   { title: "My Profile", href: "/admin/profile", icon: UserRound },
 ];
@@ -87,7 +95,7 @@ export default function DashboardSidebar({
     <aside
       className={cn(
         "fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col overflow-hidden border-r border-emerald-400/15 bg-[#032f20] text-white shadow-2xl shadow-emerald-950/20 transition-transform duration-300 dark:border-border dark:bg-[#0f172a] md:translate-x-0",
-        mobileOpen ? "translate-x-0" : "-translate-x-full"
+        mobileOpen ? "translate-x-0" : "-translate-x-full",
       )}
     >
       <div className="pointer-events-none absolute -bottom-20 -left-24 size-72 rounded-full bg-emerald-500/20 blur-[90px] dark:bg-emerald-500/10" />
@@ -148,10 +156,10 @@ export default function DashboardSidebar({
                   "group relative flex items-center gap-3 overflow-hidden rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition-all duration-200",
                   active
                     ? "border border-emerald-300/60 bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-[0_6px_20px_rgba(16,185,129,0.28)]"
-                    : "border border-transparent text-emerald-50/80 hover:border-white/10 hover:bg-white/[0.07] hover:text-white"
+                    : "border border-transparent text-emerald-50/80 hover:border-white/10 hover:bg-white/[0.07] hover:text-white",
                 )}
               >
-                <Icon className="size-[18px] shrink-0" strokeWidth={2.1} />
+                <Icon className="size-4.5 shrink-0" strokeWidth={2.1} />
                 <span className="truncate">{item.title}</span>
                 {active && (
                   <span className="ml-auto size-1.5 rounded-full bg-white shadow-[0_0_8px_white]" />
@@ -182,11 +190,10 @@ export default function DashboardSidebar({
           onClick={onNavigate}
           className="mt-3 flex items-center gap-3 border-t border-white/10 px-3 pt-3.5 text-sm font-medium text-emerald-100/80 transition-colors hover:text-white"
         >
-          <Home className="size-[18px]" />
-          Back to Website
+          <Home className="size-4.5" />
+          Back to Home
         </Link>
       </div>
     </aside>
   );
 }
-
