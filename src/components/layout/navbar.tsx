@@ -304,21 +304,21 @@ export default function Navbar() {
                   </Link>
                 </Button>
 
-                <Button
-                  asChild
-                  variant="outline"
-                  className="w-full justify-start"
-                >
-                  {profileHref && (
-<Link
-                    href={profileHref}
-                    onClick={() => setMobileOpen(false)}
+                {profileHref && (
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="w-full justify-start"
                   >
-                    <UserRound className="size-4" />
-                    Profile
-                  </Link>
-)}
-                </Button>
+                    <Link
+                      href={profileHref}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      <UserRound className="size-4" />
+                      Profile
+                    </Link>
+                  </Button>
+                )}
 
                 <Button
                   variant="ghost"

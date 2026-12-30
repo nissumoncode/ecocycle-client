@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -58,9 +58,17 @@ function getStatusClass(status: string): string {
 }
 
 function getDayKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
   return `${year}-${month}-${day}`;
 }
 
@@ -136,17 +144,20 @@ export default function OperatorDashboardPage() {
   };
 
   const collectionChartData = useMemo(() => {
-    const today = new Date();
+    const [year, month, day] = getDayKey(new Date()).split("-").map(Number);
+    const today = new Date(Date.UTC(year, month - 1, day));
     const days: { date: Date; label: string; weight: number }[] = [];
 
     for (let index = 6; index >= 0; index--) {
       const date = new Date(today);
-      date.setHours(0, 0, 0, 0);
-      date.setDate(date.getDate() - index);
+      date.setUTCDate(date.getUTCDate() - index);
 
       days.push({
         date,
-        label: new Intl.DateTimeFormat("en", { weekday: "short" }).format(date),
+        label: new Intl.DateTimeFormat("en", {
+          weekday: "short",
+          timeZone: "UTC",
+        }).format(date),
         weight: 0,
       });
     }
@@ -674,8 +685,8 @@ export default function OperatorDashboardPage() {
       </div>
 
       {error && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-950/50 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
           <Button size="sm" variant="outline" onClick={() => { setRefreshing(true); setError(""); void loadDashboard(); }}>
             Try Again
           </Button>
