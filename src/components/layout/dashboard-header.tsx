@@ -311,14 +311,16 @@ export default function DashboardHeader({
               <p className="truncate px-3 py-2 text-xs text-muted-foreground">
                 {user?.email}
               </p>
-              <Link
-                href={getProfileRoute(role)}
+              {getProfileRoute(role) && (
+<Link
+                href={getProfileRoute(role)!}
                 onClick={() => setProfileOpen(false)}
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
               >
                 <UserRound className="size-4" />
                 My Profile
               </Link>
+)}
               <Button
                 variant="ghost"
                 className="mt-1 w-full justify-start rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"

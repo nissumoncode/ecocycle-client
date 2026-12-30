@@ -14,6 +14,7 @@ import {
   Users,
   MapPin,
   Building2,
+  FileBarChart,
   FolderKanban,
   Leaf,
 } from "lucide-react";
@@ -54,6 +55,7 @@ const adminNavigation = [
   { title: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
   { title: "Waste Categories", href: "/admin/categories", icon: FolderKanban },
   { title: "Operators", href: "/admin/operators", icon: Users },
+  { title: "Platform Users", href: "/admin/users", icon: Users },
   { title: "Service Areas", href: "/admin/areas", icon: MapPin },
   {
     title: "Recycling Centers",
@@ -66,6 +68,7 @@ const adminNavigation = [
     icon: ClipboardList,
   },
   { title: "Payments", href: "/admin/payments", icon: CreditCard },
+  { title: "Reports", href: "/admin/reports", icon: FileBarChart },
   { title: "My Profile", href: "/admin/profile", icon: UserRound },
 ];
 
@@ -197,3 +200,4 @@ export default function DashboardSidebar({
     </aside>
   );
 }
+

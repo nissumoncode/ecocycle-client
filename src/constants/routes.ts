@@ -1,4 +1,4 @@
-﻿export const ROUTES = {
+export const ROUTES = {
   HOME: "/",
   ABOUT: "/about",
   SERVICES: "/services",
@@ -9,7 +9,6 @@
   TERMS: "/terms-and-conditions",
   LOGIN: "/login",
   REGISTER: "/register",
-  PROFILE: "/profile",
   CUSTOMER_DASHBOARD: "/dashboard",
   CUSTOMER_PROFILE: "/dashboard/profile",
   OPERATOR_DASHBOARD: "/operator/dashboard",
@@ -30,7 +29,7 @@ export function getDashboardRoute(role?: string): string {
   }
 }
 
-export function getProfileRoute(role?: string): string {
+export function getProfileRoute(role?: string): string | null {
   switch (role?.toLowerCase()) {
     case "customer":
       return ROUTES.CUSTOMER_PROFILE;
@@ -42,6 +41,6 @@ export function getProfileRoute(role?: string): string {
       return "/operator/profile";
 
     default:
-      return ROUTES.PROFILE;
+      return null;
   }
 }
