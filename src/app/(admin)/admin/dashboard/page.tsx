@@ -48,16 +48,28 @@ import {
 import { getApiErrorMessage } from "@/services/api/api-error";
 
 const PIE_COLORS = [
-  "#16a34a",
-  "#10b981",
-  "#059669",
-  "#0d9488",
   "#2563eb",
-  "#d97706",
-  "#dc2626",
+  "#f59e0b",
+  "#8b5cf6",
+  "#06b6d4",
+  "#e11d48",
+  "#16a34a",
+  "#f97316",
   "#64748b",
-  "#7c3aed",
+  "#0d9488",
 ];
+
+const STATUS_COLORS: Record<string, string> = {
+  REQUESTED: "#3b82f6",
+  APPROVED: "#06b6d4",
+  REJECTED: "#ef4444",
+  SCHEDULED: "#8b5cf6",
+  COLLECTED: "#f97316",
+  AWAITING_PAYMENT: "#f59e0b",
+  PAID: "#14b8a6",
+  COMPLETED: "#16a34a",
+  CANCELLED: "#64748b",
+};
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<AdminDashboardData | null>(null);
@@ -168,13 +180,13 @@ export default function AdminDashboardPage() {
                   <Bar
                     dataKey="requests"
                     name="Requests"
-                    fill="#16a34a"
+                    fill="#3b82f6"
                     radius={[6, 6, 0, 0]}
                   />
                   <Bar
                     dataKey="collectedWeight"
                     name="Weight (kg)"
-                    fill="#10b981"
+                    fill="#14b8a6"
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
@@ -208,7 +220,7 @@ export default function AdminDashboardPage() {
                     type="monotone"
                     dataKey="revenue"
                     name="Revenue (USD)"
-                    stroke="#059669"
+                    stroke="#8b5cf6"
                     strokeWidth={2.5}
                     dot={{ r: 4 }}
                   />
@@ -290,7 +302,7 @@ export default function AdminDashboardPage() {
                     label
                   >
                     <Cell fill="#16a34a" />
-                    <Cell fill="#94a3b8" />
+                    <Cell fill="#f59e0b" />
                   </Pie>
                   <Tooltip formatter={(v) => formatWeight(Number(v))} />
                   <Legend />
@@ -331,7 +343,14 @@ export default function AdminDashboardPage() {
                     fontSize={11}
                   />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#10b981" radius={[0, 6, 6, 0]} />
+                  <Bar dataKey="count" radius={[0, 6, 6, 0]}>
+                    {data.statusDistribution.map((entry) => (
+                      <Cell
+                        key={entry.status}
+                        fill={STATUS_COLORS[entry.status] ?? "#64748b"}
+                      />
+                    ))}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             )}

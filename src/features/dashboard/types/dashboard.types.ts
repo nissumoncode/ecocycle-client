@@ -32,6 +32,10 @@ export interface OperatorDashboardData {
     requests: number;
     collectedWeight: number;
   }>;
+  dailyCollections: Array<{
+    date: string;
+    weight: number;
+  }>;
   statusDistribution: Array<{ status: string; count: number }>;
   recentRequests: CollectionRequest[];
 }

@@ -36,45 +36,32 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { collectionService } from "@/features/collections/services/collection.service";
-import type { OperatorAssignment } from "@/features/collections/types/collection.types";
+import { dashboardService } from "@/features/dashboard/services/dashboard.service";
+import type { OperatorDashboardData } from "@/features/dashboard/types/dashboard.types";
 import { formatDate, formatWeight } from "@/lib/formatters";
-
-const collectedStatuses = new Set([
-  "COLLECTED",
-  "AWAITING_PAYMENT",
-  "PAID",
-  "COMPLETED",
-]);
 
 const chartColors = ["#10B981", "#0EA5E9", "#8B5CF6", "#F59E0B", "#F43F5E", "#14B8A6"];
 
-function getCollectedWeight(request: OperatorAssignment): number {
-  if (!collectedStatuses.has(request.status)) return 0;
-  const categoryWeight = request.categories.reduce(
-    (total, category) => total + (category.actualWeight ?? 0),
-    0
-  );
-  return categoryWeight > 0 ? categoryWeight : request.actualWeight ?? 0;
-}
-
 function getStatusClass(status: string): string {
   const classes: Record<string, string> = {
-    REQUESTED: "border-amber-200 bg-amber-50 text-amber-700",
-    APPROVED: "border-blue-200 bg-blue-50 text-blue-700",
-    SCHEDULED: "border-violet-200 bg-violet-50 text-violet-700",
-    COLLECTED: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    AWAITING_PAYMENT: "border-orange-200 bg-orange-50 text-orange-700",
-    PAID: "border-green-200 bg-green-50 text-green-700",
-    COMPLETED: "border-teal-200 bg-teal-50 text-teal-700",
-    REJECTED: "border-red-200 bg-red-50 text-red-700",
-    CANCELLED: "border-slate-200 bg-slate-100 text-slate-600",
+    REQUESTED: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300",
+    APPROVED: "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300",
+    SCHEDULED: "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-300",
+    COLLECTED: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300",
+    AWAITING_PAYMENT: "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-950/50 dark:text-orange-300",
+    PAID: "border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950/50 dark:text-green-300",
+    COMPLETED: "border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-300",
+    REJECTED: "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300",
+    CANCELLED: "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
   };
-  return classes[status] ?? "border-slate-200 bg-slate-50 text-slate-600";
+  return classes[status] ?? "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300";
 }
 
 function getDayKey(date: Date): string {
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 const statStyles = [
@@ -86,20 +73,21 @@ const statStyles = [
 ];
 
 export default function OperatorDashboardPage() {
-  const [assignments, setAssignments] = useState<OperatorAssignment[]>([]);
+  const [dashboardData, setDashboardData] = useState<OperatorDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
-  const loadAssignments = useCallback(async (isRefresh = false) => {
+  const loadDashboard = useCallback(async () => {
     try {
-      if (isRefresh) setRefreshing(true);
-      else setLoading(true);
-      setError("");
-      const data = await collectionService.getMyAssignments();
-      setAssignments(data.items);
+      const data = await dashboardService.getOperatorDashboard();
+      setDashboardData(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to load your assigned collection requests.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load your operator dashboard."
+      );
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -107,95 +95,99 @@ export default function OperatorDashboardPage() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    const fetchAssignments = async () => {
+    let active = true;
+
+    const fetchInitialDashboard = async () => {
       try {
-        const data = await collectionService.getMyAssignments();
-        if (!cancelled) {
-          setAssignments(data.items);
-          setError("");
+        const data = await dashboardService.getOperatorDashboard();
+
+        if (active) {
+          setDashboardData(data);
         }
       } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Unable to load your assigned collection requests.");
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load your operator dashboard."
+          );
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
-    void fetchAssignments();
-    return () => { cancelled = true; };
+
+    void fetchInitialDashboard();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const stats = useMemo(() => ({
-    total: assignments.length,
-    newAssigned: assignments.filter((item) => item.status === "APPROVED").length,
-    scheduled: assignments.filter((item) => item.status === "SCHEDULED").length,
-    collected: assignments.filter((item) => collectedStatuses.has(item.status)).length,
-    completed: assignments.filter((item) => item.status === "COMPLETED").length,
-  }), [assignments]);
-
-  const totalCollectedWeight = useMemo(
-    () => assignments.reduce((total, item) => total + getCollectedWeight(item), 0),
-    [assignments]
-  );
+  const stats = dashboardData?.stats ?? {
+    totalAssigned: 0,
+    newAssigned: 0,
+    scheduledPickups: 0,
+    collectedRequests: 0,
+    completedRequests: 0,
+    totalCollectedWeight: 0,
+  };
 
   const collectionChartData = useMemo(() => {
     const today = new Date();
     const days: { date: Date; label: string; weight: number }[] = [];
+
     for (let index = 6; index >= 0; index--) {
       const date = new Date(today);
       date.setHours(0, 0, 0, 0);
       date.setDate(date.getDate() - index);
+
       days.push({
         date,
         label: new Intl.DateTimeFormat("en", { weekday: "short" }).format(date),
         weight: 0,
       });
     }
-    const dayIndexes = new Map(days.map((day, index) => [getDayKey(day.date), index]));
-    assignments.forEach((request) => {
-      if (!collectedStatuses.has(request.status) || !request.collectionDate) return;
-      const collectionDate = new Date(request.collectionDate);
-      if (Number.isNaN(collectionDate.getTime())) return;
-      const index = dayIndexes.get(getDayKey(collectionDate));
-      if (index !== undefined) days[index].weight += getCollectedWeight(request);
-    });
-    return days.map(({ label, weight }) => ({ day: label, weight: Number(weight.toFixed(2)) }));
-  }, [assignments]);
 
-  const categoryChartData = useMemo(() => {
-    const totals = new Map<string, number>();
-    assignments.forEach((request) => {
-      if (!collectedStatuses.has(request.status)) return;
-      request.categories.forEach((category) => {
-        const weight = category.actualWeight ?? 0;
-        if (weight <= 0) return;
-        const name = category.categoryName || "Other";
-        totals.set(name, (totals.get(name) ?? 0) + weight);
-      });
-    });
-    return Array.from(totals.entries())
-      .map(([name, weight]) => ({ name, weight: Number(weight.toFixed(2)) }))
-      .sort((a, b) => b.weight - a.weight);
-  }, [assignments]);
+    const dailyWeights = new Map(
+      (dashboardData?.dailyCollections ?? []).map((item) => [
+        item.date,
+        item.weight,
+      ])
+    );
 
-  const recentAssignments = useMemo(
-    () => [...assignments]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 5),
-    [assignments]
+    return days.map(({ date, label }) => ({
+      day: label,
+      weight: Number((dailyWeights.get(getDayKey(date)) ?? 0).toFixed(2)),
+    }));
+  }, [dashboardData]);
+
+  const categoryChartData = useMemo(
+    () =>
+      (dashboardData?.categoryDistribution ?? []).map((item) => ({
+        name: item.category || "Other",
+        weight: item.weight,
+      })),
+    [dashboardData]
   );
 
+  const totalCollectedWeight = stats.totalCollectedWeight;
+  const recentAssignments = dashboardData?.recentRequests ?? [];
+
   const hasCollectionData = collectionChartData.some((item) => item.weight > 0);
-  const categoryTotal = categoryChartData.reduce((sum, item) => sum + item.weight, 0);
+  const categoryTotal = categoryChartData.reduce(
+    (sum, item) => sum + item.weight,
+    0
+  );
 
   const statCards = [
-    { title: "Total Assigned Requests", value: stats.total, note: "All assigned requests" },
+    { title: "Total Assigned Requests", value: stats.totalAssigned, note: "All assigned requests" },
     { title: "New Assigned Requests", value: stats.newAssigned, note: "Awaiting your schedule" },
-    { title: "Scheduled Pickups", value: stats.scheduled, note: "Pickup appointments" },
-    { title: "Collected Requests", value: stats.collected, note: "Collection recorded" },
-    { title: "Completed Requests", value: stats.completed, note: "Successfully completed" },
+    { title: "Scheduled Pickups", value: stats.scheduledPickups, note: "Pickup appointments" },
+    { title: "Collected Requests", value: stats.collectedRequests, note: "Collection recorded" },
+    { title: "Completed Requests", value: stats.completedRequests, note: "Successfully completed" },
   ];
 
   if (loading) {
@@ -344,11 +336,11 @@ export default function OperatorDashboardPage() {
                   <AreaChart data={collectionChartData} margin={{ top: 12, right: 8, left: -20, bottom: 0 }}>
                     <defs>
                       <linearGradient id="operatorCollectionGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#10B981" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#10B981" stopOpacity={0.025} />
+                        <stop offset="0%" stopColor="var(--chart-2)" stopOpacity="var(--operator-collection-start-opacity)" />
+                        <stop offset="95%" stopColor="var(--chart-2)" stopOpacity="var(--operator-collection-end-opacity)" />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#dcebe3" />
+                    <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--border)" />
                     <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
                     <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10 }} />
                     <Tooltip
@@ -357,7 +349,7 @@ export default function OperatorDashboardPage() {
                     <Area
                       type="monotone"
                       dataKey="weight"
-                      stroke="#0ca66b"
+                      stroke="var(--primary)"
                       strokeWidth={3}
                       fill="url(#operatorCollectionGradient)"
                     />
@@ -670,7 +662,7 @@ export default function OperatorDashboardPage() {
                 size="sm"
                 variant="outline"
                 className="mt-4"
-                onClick={() => void loadAssignments(true)}
+                onClick={() => { setRefreshing(true); setError(""); void loadDashboard(); }}
                 disabled={refreshing}
               >
                 <RefreshCw className={`mr-2 size-3.5 ${refreshing ? "animate-spin" : ""}`} />
@@ -684,7 +676,7 @@ export default function OperatorDashboardPage() {
       {error && (
         <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-red-700">{error}</p>
-          <Button size="sm" variant="outline" onClick={() => void loadAssignments()}>
+          <Button size="sm" variant="outline" onClick={() => { setRefreshing(true); setError(""); void loadDashboard(); }}>
             Try Again
           </Button>
         </div>
@@ -692,4 +684,5 @@ export default function OperatorDashboardPage() {
     </div>
   );
 }
+
 
