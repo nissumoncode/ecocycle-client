@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -18,9 +18,11 @@ import { registerSchema } from "../validations/auth.schema";
 import { loginWithGoogle, registerWithEmail } from "../services/auth.service";
 import { ROUTES } from "@/constants/routes";
 import { AuthVisual } from "./auth-visual";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 
 export default function RegisterForm() {
   const router = useRouter();
+  const { refetchSession } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -57,6 +59,8 @@ export default function RegisterForm() {
         );
         return;
       }
+
+      await refetchSession();
 
       toast.success("Your EcoCycle account has been created successfully!");
       router.push(ROUTES.CUSTOMER_DASHBOARD);

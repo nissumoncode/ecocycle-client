@@ -101,7 +101,7 @@ export default function LoginForm() {
   const handleGoogleLogin = async () => {
     try {
       setGoogleLoading(true);
-      const result = await loginWithGoogle(getSafeNextPath() ?? "/");
+      const result = await loginWithGoogle(getSafeNextPath() ?? undefined);
 
       if (result.error) {
         toast.error(result.error.message || "Google login failed");
