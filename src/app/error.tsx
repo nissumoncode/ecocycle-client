@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect } from "react";
 
@@ -15,11 +15,11 @@ export default function GlobalError({ error, reset }: ErrorPageProps) {
   return (
     <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
       <h1 className="text-3xl font-bold tracking-tight text-heading">
-        Something went wrong!
+        500 — Internal Server Error
       </h1>
 
       <p className="mt-3 max-w-md text-sm text-muted-foreground">
-        An unexpected error occurred. Please try again.
+        The application encountered an unexpected error. Please try again. If the problem continues, contact support.
       </p>
 
       {error.digest && (
@@ -38,3 +38,4 @@ export default function GlobalError({ error, reset }: ErrorPageProps) {
     </main>
   );
 }
+
