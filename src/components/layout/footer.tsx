@@ -3,12 +3,12 @@ import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 
 import Logo from "@/components/common/logo";
 import {
-  FOOTER_CATEGORIES,
   FOOTER_CONTACT,
   FOOTER_DESCRIPTION,
   FOOTER_QUICK_LINKS,
   FOOTER_SOCIAL_LINKS,
 } from "@/config/footer";
+import FooterCategories from "@/components/layout/footer-categories";
 import { ROUTES } from "@/constants/routes";
 
 export default function Footer() {
@@ -73,16 +73,7 @@ export default function Footer() {
             </h3>
 
             <ul className="space-y-3">
-              {FOOTER_CATEGORIES.map((category) => (
-                <li key={category}>
-                  <Link
-                    href={ROUTES.CATEGORIES}
-                    className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                  >
-                    {category}
-                  </Link>
-                </li>
-              ))}
+              <FooterCategories />
             </ul>
           </div>
 
@@ -151,3 +142,4 @@ export default function Footer() {
     </footer>
   );
 }
+

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowRight, Leaf, Recycle, ShieldCheck, Truck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
@@ -80,13 +80,13 @@ export default function AboutPage() {
             <Recycle className="size-6" />
           </span>
           <h2 className="text-2xl font-bold text-heading sm:text-3xl">
-            Three Focused Roles, One Seamless Workflow
+            Building a Cleaner, Greener Future
           </h2>
           <p className="text-sm leading-7 text-muted-foreground">
-            Customers submit pickup requests and pay securely via Stripe after
-            collection. Operators schedule pickups, verify weights, and process
-            recyclable materials. Administrators oversee categories, areas,
-            operators, recycling centers, requests, and sustainability analytics.
+            EcoCycle makes responsible waste management simpler by connecting
+            communities with reliable waste collection and recycling services.
+            Our goal is to reduce waste, recover valuable materials, and encourage
+            everyday habits that help protect the environment.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Button asChild className="rounded-xl">
@@ -103,9 +103,18 @@ export default function AboutPage() {
 
         <div className="grid gap-4 sm:grid-cols-3">
           {[
-            { label: "Customer", text: "Request pickups, track status & pay in USD." },
-            { label: "Operator", text: "Schedule, weigh, collect & sort recyclables." },
-            { label: "Admin", text: "Manage platform catalog, staff & analytics." },
+            {
+              label: "Responsible Disposal",
+              text: "Encouraging proper waste separation and responsible disposal.",
+            },
+            {
+              label: "Easy Recycling",
+              text: "Helping recover valuable materials through recycling.",
+            },
+            {
+              label: "Greener Communities",
+              text: "Supporting cleaner neighborhoods and a healthier environment.",
+            },
           ].map((role) => (
             <div
               key={role.label}

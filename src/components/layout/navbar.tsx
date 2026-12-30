@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -44,6 +44,36 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!profileOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !profileMenuRef.current?.contains(event.target)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileOpen]);
 
   const role = (
     user as (typeof user & { role?: string }) | null
@@ -113,11 +143,13 @@ export default function Navbar() {
           ) : isAuthenticated && user ? (
             <>
 
-              <div className="relative">
+              <div className="relative" ref={profileMenuRef}>
                 <button
                   type="button"
                   onClick={() => setProfileOpen((prev) => !prev)}
                   aria-expanded={profileOpen}
+                  aria-controls="navbar-profile-menu"
+                  aria-haspopup="menu"
                   aria-label="Open profile menu"
                   className="flex items-center gap-2 rounded-lg p-2 transition-colors hover:bg-muted"
                 >
@@ -133,7 +165,10 @@ export default function Navbar() {
                 </button>
 
                 {profileOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-60 rounded-xl border border-border bg-background p-2 shadow-xl">
+                  <div
+                    id="navbar-profile-menu"
+                    className="absolute right-0 top-full mt-2 w-60 rounded-xl border border-border bg-background p-2 shadow-xl"
+                  >
                     <div className="border-b border-border px-3 py-3">
                       <p className="truncate text-sm font-semibold text-heading">
                         {displayName}
@@ -157,7 +192,8 @@ export default function Navbar() {
                       Dashboard
                     </Link>
 
-                    <Link
+                    {profileHref && (
+<Link
                       href={profileHref}
                       onClick={() => setProfileOpen(false)}
                       className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
@@ -165,6 +201,7 @@ export default function Navbar() {
                       <UserRound className="size-4" />
                       Profile
                     </Link>
+)}
 
                     <button
                       type="button"
@@ -272,13 +309,15 @@ export default function Navbar() {
                   variant="outline"
                   className="w-full justify-start"
                 >
-                  <Link
+                  {profileHref && (
+<Link
                     href={profileHref}
                     onClick={() => setMobileOpen(false)}
                   >
                     <UserRound className="size-4" />
                     Profile
                   </Link>
+)}
                 </Button>
 
                 <Button

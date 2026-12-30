@@ -1,4 +1,4 @@
-import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
+﻿import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 import { ROUTES } from "@/constants/routes";
 
 export const FOOTER_DESCRIPTION =
@@ -10,15 +10,6 @@ export const FOOTER_QUICK_LINKS = [
   { label: "Services", href: ROUTES.SERVICES },
   { label: "Categories", href: ROUTES.CATEGORIES },
   { label: "Contact", href: ROUTES.CONTACT },
-] as const;
-
-export const FOOTER_CATEGORIES = [
-  "Organic Waste",
-  "Plastic Waste",
-  "Paper Waste",
-  "Glass Waste",
-  "Metal Waste",
-  "Electronic Waste",
 ] as const;
 
 export const FOOTER_CONTACT = {
@@ -44,3 +35,4 @@ export const FOOTER_SOCIAL_LINKS = [
     icon: FaLinkedinIn,
   },
 ] as const;
+
