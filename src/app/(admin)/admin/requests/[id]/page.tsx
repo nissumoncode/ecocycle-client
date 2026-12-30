@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -79,7 +79,7 @@ export default function AdminRequestDetailsPage() {
     }
     try {
       setActing(true);
-      if (request.status === "APPROVED" && request.assignedOperatorId) {
+      if ((request.status === "APPROVED" || request.status === "SCHEDULED") && request.assignedOperatorId) {
         await collectionService.reassignOperator(
           request._id,
           selectedOperatorId
@@ -131,7 +131,7 @@ export default function AdminRequestDetailsPage() {
   }
 
   const canAssignOrReject =
-    request.status === "REQUESTED" || request.status === "APPROVED";
+    request.status === "REQUESTED" || request.status === "APPROVED" || request.status === "SCHEDULED";
 
   return (
     <div className="space-y-6">

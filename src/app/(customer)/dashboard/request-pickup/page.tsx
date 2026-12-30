@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -344,7 +344,7 @@ function RequestPickupContent() {
                         onClick={() => toggleCategory(cat._id)}
                         className={`flex items-start gap-4 rounded-2xl border p-4 text-left transition-all ${
                           selected
-                            ? "border-primary bg-primary/5 ring-2 ring-primary/15"
+                            ? "border-primary bg-primary/15 ring-2 ring-primary/40 dark:border-primary dark:bg-primary/30 dark:ring-primary/60"
                             : "border-border hover:border-primary/40"
                         }`}
                       >
@@ -602,7 +602,7 @@ function RequestPickupContent() {
                               {cat.name}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                              {formatWeight(w)} × {formatCurrency(cat.unitPrice)}/kg
+                              {formatWeight(w)} Ã— {formatCurrency(cat.unitPrice)}/kg
                             </p>
                           </div>
                           <p className="font-bold text-heading">
@@ -635,7 +635,7 @@ function RequestPickupContent() {
                     {pickupAddress}, {selectedArea?.name}, {city}
                   </p>
                   <p className="mt-1 text-muted-foreground">
-                    {preferredDate} · {timeSlot}
+                    {preferredDate} Â· {timeSlot}
                   </p>
                   {instructions && (
                     <p className="mt-2 text-xs text-muted-foreground">
@@ -731,3 +731,5 @@ export default function RequestPickupPage() {
     </Suspense>
   );
 }
+
+
